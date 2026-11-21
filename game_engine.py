@@ -22,7 +22,7 @@ class GameEngine:
             for x in range(const.DISPLAY_SIZE):
                 center_to_pos = Vector2(x, y) - const.CENTER
                 max_distance = const.DISPLAY_SIZE / 2
-                if center_to_pos.length() > max_distance:
+                if center_to_pos.length() >= max_distance:
                     self.territory_grid[y][x] = CellState.BOUNDARY
                     self.trail_grid[y][x] = CellState.BOUNDARY
                     
@@ -40,15 +40,14 @@ class GameEngine:
             print(right)
             print(top)
             print(bottom)
-            sub_grid = self.territory_grid[top:bottom][left:right]
+            sub_grid = self.territory_grid[top:bottom, left:right]
             print(sub_grid.shape)
             for row in range(len(sub_grid)):
                 for col in range(len(sub_grid[row])):
-                    center_to_pos = Vector2(row, col) - center
+                    center_to_pos = Vector2(col + left, row + top) - center
                     if center_to_pos.length() <= radius:
-                        sub_grid[row][col] = bot.id
-            self.territory_grid[top:bottom][left:right] = sub_grid
-            print(sub_grid)
+                        sub_grid[row, col] = bot.id
+            self.territory_grid[top:bottom, left:right] = sub_grid
 
     def step(self):
         for bot in self.bots:

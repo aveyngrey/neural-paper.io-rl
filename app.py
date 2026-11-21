@@ -32,7 +32,7 @@ class App:
         for row in range(const.DISPLAY_SIZE):
             for col in range(const.DISPLAY_SIZE):
                 center_to_pos = Vector2(col, row) - const.CENTER
-                max_distance = const.DISPLAY_SIZE // 2
+                max_distance = const.DISPLAY_SIZE / 2
                 if center_to_pos.length() <= max_distance:
                     cell_state = self.engine.territory_grid[row][col]
                     if cell_state == 0:
@@ -42,17 +42,17 @@ class App:
                         grid[row][col][1] = const.BOUNDARY_COLOR.g
                         grid[row][col][2] = const.BOUNDARY_COLOR.b
                     if cell_state == 1:
-                        print("poop1")
-                        grid[row][col][0] = const.P1_COLOR.r
-                        grid[row][col][1] = const.P1_COLOR.g
-                        grid[row][col][2] = const.P1_COLOR.b
+                        color = self.engine.bots[0].territory_color
+                        grid[row][col][0] = color.r
+                        grid[row][col][1] = color.g
+                        grid[row][col][2] = color.b
                     if cell_state == 2:
-                        print("poop2")
-                        grid[row][col][0] = const.P2_COLOR.r
-                        grid[row][col][1] = const.P2_COLOR.g
-                        grid[row][col][2] = const.P2_COLOR.b
+                        color = self.engine.bots[1].territory_color
+                        grid[row][col][0] = color.r
+                        grid[row][col][1] = color.g
+                        grid[row][col][2] = color.b
 
-        map = pygame.surfarray.make_surface(grid)
+        map = pygame.surfarray.make_surface(np.swapaxes(grid, 0, 1))
         self.screen.blit(map, (0, 0))
 
     def draw(self) -> None:
