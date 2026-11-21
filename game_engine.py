@@ -1,15 +1,29 @@
 import constants as const
-import math
 from bot import Bot
-import pygame
 from pygame import Vector2
+import numpy as np
+from cell_state import CellState
+import math, pygame
 
 class GameEngine:
     def __init__(self) -> None:
         self.bots = []
         self.bots.append(Bot(color=pygame.Color("orange"),
-                             pos=const.CENTER + Vector2(200, 200),
-                             angle=math.pi / 2))
+                             pos=const.CENTER + Vector2(0, (0.8 * const.DISPLAY_SIZE) // 2)))
+
+        # intialize state grids
+        self.territory_grid = np.full((const.DISPLAY_SIZE, const.DISPLAY_SIZE), CellState.EMPTY)
+        self.trail_grid = np.full((const.DISPLAY_SIZE, const.DISPLAY_SIZE), CellState.EMPTY)
+        for y in range(const.DISPLAY_SIZE):
+            for x in range(const.DISPLAY_SIZE):
+                pos_to_center = Vector2(x, y) - const.CENTER
+                max_distance = const.DISPLAY_SIZE / 2
+                if pos_to_center.length() > max_distance:
+                    self.territory_grid[y][x] = CellState.BOUNDARY
+                    self.trail_grid[y][x] = CellState.BOUNDARY
+                    
+            
+        
 
     def step(self):
         for bot in self.bots:
