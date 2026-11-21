@@ -1,4 +1,4 @@
-from pygame import Vector2
+from pygame import Vector2, Color
 
 DISPLAY_SIZE = 700
 CENTER = Vector2(DISPLAY_SIZE // 2, DISPLAY_SIZE // 2)
@@ -6,3 +6,7 @@ MOVE_SPEED = 2.5
 BOT_SIZE = DISPLAY_SIZE // 35
 TURN_SPEED = .2
 FPS = 60
+
+BOUNDARY_COLOR = Color(81, 75, 97)
+P1_COLOR = Color(52, 142, 255)
+P2_COLOR = Color(255, 52, 52)

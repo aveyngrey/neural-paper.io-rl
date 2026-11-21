@@ -7,14 +7,14 @@ import math, pygame
 
 class GameEngine:
     def __init__(self) -> None:
+        # initialize bots
         self.bots = []
         offset = (0.8 * const.DISPLAY_SIZE) // 2
-        self.bots.append(Bot(color=pygame.Color(52, 142, 255),
+        self.bots.append(Bot(color=const.P1_COLOR,
                              pos=const.CENTER + Vector2(0, offset)))
-        self.bots.append(Bot(color=pygame.Color(255, 52, 52),
+        self.bots.append(Bot(color=const.P2_COLOR,
                              pos=const.CENTER + Vector2(-1 * offset, 0)))
-
-
+        
         # intialize state grids
         self.territory_grid = np.full((const.DISPLAY_SIZE, const.DISPLAY_SIZE), CellState.EMPTY, dtype=np.uint8)
         self.trail_grid = np.full((const.DISPLAY_SIZE, const.DISPLAY_SIZE), CellState.EMPTY, dtype = np.uint8)
@@ -31,18 +31,24 @@ class GameEngine:
             center = bot.pos
             x = int(center.x)
             y = int(center.y)
-            radius = const.DISPLAY_SIZE // 2
+            radius = const.DISPLAY_SIZE // 25
             top = y - radius
             bottom = y + radius
             left = x - radius
             right = x + radius
+            print(left)
+            print(right)
+            print(top)
+            print(bottom)
             sub_grid = self.territory_grid[top:bottom][left:right]
+            print(sub_grid.shape)
             for row in range(len(sub_grid)):
                 for col in range(len(sub_grid[row])):
                     center_to_pos = Vector2(row, col) - center
                     if center_to_pos.length() <= radius:
                         sub_grid[row][col] = bot.id
             self.territory_grid[top:bottom][left:right] = sub_grid
+            print(sub_grid)
 
     def step(self):
         for bot in self.bots:
