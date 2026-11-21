@@ -2,7 +2,7 @@ from app import App
 import constants as const
 
 def main() -> None:
-    app = App(const.DISPLAY_SIZE)
+    app = App()
     app.main()
 
 if __name__ == "__main__":
