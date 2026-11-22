@@ -57,28 +57,38 @@ class GameEngine:
                 if cell_state == CellState.EMPTY:
                     self.map_rgb[row, col, :] = 255
                 if cell_state == CellState.BOUNDARY:
-                    self.map_rgb[row, col, :] = self.unravel_color(const.BOUNDARY_COLOR)
+                    self.map_rgb[row, col, :] = self._unravel_color(const.BOUNDARY_COLOR)
                 for bot in self.bots:
                     if cell_state == bot.id:
-                        self.map_rgb[row, col, :] = self.unravel_color(bot.territory_color)
-
-    def unravel_color(self, color: ColorLike) -> npt.NDArray:
-        color = pygame.Color(color)
-        return np.array([color.r, color.g, color.b], dtype=np.uint8)
+                        self.map_rgb[row, col, :] = self._unravel_color(bot.territory_color)
     
     def step(self):
         for bot in self.bots:
+            # movement
             new_pos = bot.pos + (bot.direction * const.MOVE_SPEED)
             max_distance = (const.DISPLAY_SIZE - const.BOT_SIZE) / 2
             bot.pos = new_pos
-            # print(max_distance)
-            # print(new_pos.distance_to(Vector2(const.CENTER)))
             if new_pos.distance_to(const.CENTER) > max_distance:
                 center_to_player = bot.pos - const.CENTER
                 center_to_player.scale_to_length(max_distance)
                 bot.pos = center_to_player + const.CENTER
 
+            # auto turn
             future_pos = bot.pos + bot.direction * const.MOVE_SPEED * 2
             if future_pos.distance_to(const.CENTER) > max_distance:
                 bot.turn(const.TURN_SPEED)
 
+    def _unravel_color(self, color: ColorLike) -> npt.NDArray:
+        color = pygame.Color(color)
+        return np.array([color.r, color.g, color.b], dtype=np.uint8)
+
+    def _in_own_territory(self, bot: Bot) -> bool:
+        x = int(bot.pos.x)
+        y = int(bot.pos.y)
+        half_size = const.BOT_SIZE // 2
+        top = max(y - half_size, 0)
+        bottom = min(y + half_size, const.DISPLAY_SIZE)
+        left = max(x - half_size, 0)
+        right = min(x + half_size, const.DISPLAY_SIZE)
+        sub_grid = np.ravel(self.territory_grid[top:bottom, left:right])
+        return bool(np.any(sub_grid == bot.id))
