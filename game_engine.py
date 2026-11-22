@@ -3,7 +3,9 @@ from bot import Bot
 from pygame import Vector2
 import numpy as np
 from cell_state import CellState
-import math, pygame
+from pygame.typing import ColorLike
+import numpy.typing as npt
+import pygame
 
 class GameEngine:
     def __init__(self) -> None:
@@ -36,12 +38,7 @@ class GameEngine:
             bottom = y + radius
             left = x - radius
             right = x + radius
-            print(left)
-            print(right)
-            print(top)
-            print(bottom)
             sub_grid = self.territory_grid[top:bottom, left:right]
-            print(sub_grid.shape)
             for row in range(len(sub_grid)):
                 for col in range(len(sub_grid[row])):
                     center_to_pos = Vector2(col + left, row + top) - center
@@ -49,6 +46,23 @@ class GameEngine:
                         sub_grid[row, col] = bot.id
             self.territory_grid[top:bottom, left:right] = sub_grid
 
+        # initialize rgb map grid
+        self.map_rgb = np.zeros((const.DISPLAY_SIZE, const.DISPLAY_SIZE, 3), dtype=np.uint8)
+        for row in range(const.DISPLAY_SIZE):
+            for col in range(const.DISPLAY_SIZE):
+                cell_state = self.territory_grid[row][col]
+                if cell_state == CellState.EMPTY:
+                    self.map_rgb[row, col, :] = 255
+                if cell_state == CellState.BOUNDARY:
+                    self.map_rgb[row, col, :] = self.unravel_color(const.BOUNDARY_COLOR)
+                for bot in self.bots:
+                    if cell_state == bot.id:
+                        self.map_rgb[row, col, :] = self.unravel_color(bot.territory_color)
+
+    def unravel_color(self, color: ColorLike) -> npt.NDArray:
+        color = pygame.Color(color)
+        return np.array([color.r, color.g, color.b], dtype=np.uint8)
+    
     def step(self):
         for bot in self.bots:
             new_pos = bot.pos + (bot.direction * const.MOVE_SPEED)

@@ -1,5 +1,4 @@
 from app import App
-import constants as const
 
 def main() -> None:
     app = App()
