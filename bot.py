@@ -24,4 +24,15 @@ class Bot:
     def turn(self, d_angle) -> None:
         self.angle += d_angle
         self.direction = Vector2(math.cos(self.angle), -1 * math.sin(self.angle))
+
+    def bound_box(self) -> tuple[int, int, int, int]:
+        x = int(self.pos.x)
+        y = int(self.pos.y)
+        half_size = const.BOT_SIZE // 2
+        top = max(y - half_size, 0)
+        bottom = min(y + half_size, const.DISPLAY_SIZE)
+        left = max(x - half_size, 0)
+        right = min(x + half_size, const.DISPLAY_SIZE)
+        return (top, bottom, left, right)
+        
     

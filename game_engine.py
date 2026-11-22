@@ -78,6 +78,12 @@ class GameEngine:
             if future_pos.distance_to(const.CENTER) > max_distance:
                 bot.turn(const.TURN_SPEED)
 
+            in_own_territory = self._in_own_territory(bot)
+            if not in_own_territory:
+                bounds = bot.bound_box()
+                self.trail_grid[bounds[0]:bounds[1], bounds[2]:bounds[3]] = bot.id
+                self.map_rgb[bounds[0]:bounds[1], bounds[2]:bounds[3], :] = self._unravel_color(bot.trail_color)
+
     def _unravel_color(self, color: ColorLike) -> npt.NDArray:
         color = pygame.Color(color)
         return np.array([color.r, color.g, color.b], dtype=np.uint8)
@@ -85,10 +91,6 @@ class GameEngine:
     def _in_own_territory(self, bot: Bot) -> bool:
         x = int(bot.pos.x)
         y = int(bot.pos.y)
-        half_size = const.BOT_SIZE // 2
-        top = max(y - half_size, 0)
-        bottom = min(y + half_size, const.DISPLAY_SIZE)
-        left = max(x - half_size, 0)
-        right = min(x + half_size, const.DISPLAY_SIZE)
-        sub_grid = np.ravel(self.territory_grid[top:bottom, left:right])
+        bounds = bot.bound_box()
+        sub_grid = np.ravel(self.territory_grid[bounds[0]:bounds[1], bounds[2]:bounds[3]])
         return bool(np.any(sub_grid == bot.id))
