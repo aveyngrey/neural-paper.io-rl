@@ -5,17 +5,20 @@ import numpy as np
 from cell_state import CellState
 from pygame.typing import ColorLike
 import numpy.typing as npt
-import pygame
+import pygame, math
 
 class GameEngine:
     def __init__(self) -> None:
         # initialize bots
         self.bots = []
-        offset = (0.8 * const.DISPLAY_SIZE) // 2
-        self.bots.append(Bot(color=const.P1_COLOR,
-                             pos=const.CENTER + Vector2(0, offset)))
-        self.bots.append(Bot(color=const.P2_COLOR,
-                             pos=const.CENTER + Vector2(-1 * offset, 0)))
+        distance_from_center = (0.8 * const.DISPLAY_SIZE) // 2
+        d_theta = (2 * math.pi) / const.NUM_BOTS
+        for i in range(const.NUM_BOTS):
+            theta = i * d_theta
+            center_offset_vector = distance_from_center * Vector2(math.cos(theta), math.sin(theta))
+            pos = const.CENTER + center_offset_vector
+            color = const.BOT_COLORS[i]
+            self.bots.append(Bot(color=color, pos=pos))
         
         # intialize state grids
         self.territory_grid = np.full((const.DISPLAY_SIZE, const.DISPLAY_SIZE), CellState.EMPTY, dtype=np.uint8)
