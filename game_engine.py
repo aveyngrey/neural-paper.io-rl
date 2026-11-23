@@ -116,7 +116,7 @@ class GameEngine:
             if not in_own_territory:
                 trail_bounds = self._square_bound(bot_pos_idx, 2)
                 self.trail_grid[trail_bounds[0]:trail_bounds[1], trail_bounds[2]:trail_bounds[3]] = bot.id
-                self.map_rgb[trail_bounds[0]:trail_bounds[1], trail_bounds[2]:trail_bounds[3], :] = self._unravel_color(bot.trail_color)
+                self.map_rgb[bot_bounds[0]:bot_bounds[1], bot_bounds[2]:bot_bounds[3], :] = self._unravel_color(bot.trail_color)
 
     def _unravel_color(self, color: ColorLike) -> npt.NDArray:
         color = pygame.Color(color)
