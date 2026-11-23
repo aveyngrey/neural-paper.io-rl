@@ -1,6 +1,6 @@
 import pygame
 from pygame.typing import ColorLike
-from pygame.math import Vector2
+from pygame import Vector2
 import constants as const
 import math
 
@@ -18,6 +18,8 @@ class Bot:
         self.pos = pos
         self.angle = angle
         self.direction = Vector2(math.cos(self.angle), -1 * math.sin(self.angle))
+        self.alive = True
+        self.last_pos = None
         self.id = Bot.id_count
         Bot.id_count += 1
 

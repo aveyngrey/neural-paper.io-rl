@@ -20,6 +20,8 @@ class App:
 
     def _draw_bots(self) -> None:
         for bot in self.engine.bots:
+            if not bot.alive:
+                continue
             rect = pygame.rect.Rect(0, 0, const.BOT_SIZE, const.BOT_SIZE)
             rect.center = bot.pos
             pygame.draw.rect(self.screen, bot.color, rect)
