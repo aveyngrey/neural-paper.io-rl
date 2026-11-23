@@ -3,7 +3,8 @@ from pygame import Vector2, Color
 DISPLAY_SIZE = 700
 CENTER = Vector2(DISPLAY_SIZE // 2, DISPLAY_SIZE // 2)
 
-# I highly recommend that you don't change these it could ruin parts of the game
+# I highly recommend that you don't change these
+# it could ruin core game mechanics
 MOVE_SPEED = 2.5
 BOT_SIZE = DISPLAY_SIZE // 35
 TURN_SPEED = .06
@@ -11,7 +12,8 @@ TURN_SPEED = .06
 FPS = 60
 NUM_BOTS = 5  # max is 6
 
-BOUNDARY_COLOR = Color(4, 0, 60)
+EMPTY_COLOR = Color(255, 255, 255) # white
+BOUNDARY_COLOR = Color(4, 0, 60) # dark navy
 B1_COLOR = Color(52, 142, 255) # blue
 B2_COLOR = Color(255, 52, 52) # red
 B3_COLOR = Color(72, 181, 39) # green

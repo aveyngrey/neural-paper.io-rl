@@ -55,7 +55,7 @@ class GameEngine:
             for col in range(const.DISPLAY_SIZE):
                 cell_state = self.territory_grid[row][col]
                 if cell_state == CellState.EMPTY:
-                    self.map_rgb[row, col, :] = 255
+                    self.map_rgb[row, col, :] = self._unravel_color(const.EMPTY_COLOR)
                 if cell_state == CellState.BOUNDARY:
                     self.map_rgb[row, col, :] = self._unravel_color(const.BOUNDARY_COLOR)
                 for bot in self.bots:
@@ -94,7 +94,7 @@ class GameEngine:
             if np.any(enemy_trails_mask):
                 enemy_ids = np.unique(sub_trail_grid[enemy_trails_mask])
                 for enemy_id in enemy_ids:
-                    self.bots[enemy_id - 1].alive = False
+                    self._kill_bot(self.bots[enemy_id - 1])
 
             # check collision with own trail
             bot_x_idx = int(bot.pos.x)
@@ -104,11 +104,7 @@ class GameEngine:
             distance_from_last_pos = bot_pos_idx.distance_to(bot_last_pos_idx)
             if (self.trail_grid[bot_y_idx, bot_x_idx] == bot.id
                 and distance_from_last_pos > 3):
-                bot.alive = False
-                print(bot_last_pos_idx)
-                print(bot_pos_idx)
-                print(bot.id)
-                print("------------")
+                self._kill_bot(bot)
                 continue
             
             # update trail
@@ -116,7 +112,7 @@ class GameEngine:
             if not in_own_territory:
                 trail_bounds = self._square_bound(bot_pos_idx, 2)
                 self.trail_grid[trail_bounds[0]:trail_bounds[1], trail_bounds[2]:trail_bounds[3]] = bot.id
-                self.map_rgb[bot_bounds[0]:bot_bounds[1], bot_bounds[2]:bot_bounds[3], :] = self._unravel_color(bot.trail_color)
+                self.map_rgb[trail_bounds[0]:trail_bounds[1], trail_bounds[2]:trail_bounds[3], :] = self._unravel_color(bot.trail_color)
 
     def _unravel_color(self, color: ColorLike) -> npt.NDArray:
         color = pygame.Color(color)
@@ -127,7 +123,7 @@ class GameEngine:
         y = int(bot.pos.y)
         bounds = bot.bound_box()
         sub_grid = np.ravel(self.territory_grid[bounds[0]:bounds[1], bounds[2]:bounds[3]])
-        return bool(np.any(sub_grid == bot.id))
+        return np.sum(sub_grid == bot.id) > sub_grid.size / 2
 
     def _square_bound(self, center: Vector2, size: int) -> tuple[int, int, int, int]:
         x = int(center.x)
@@ -137,3 +133,22 @@ class GameEngine:
         left = max(x - size, 0)
         right = min(x + size, const.DISPLAY_SIZE)
         return (top, bottom, left, right)
+
+    def _kill_bot(self, bot: Bot) -> None:
+        bot.alive = False
+        trail_grid_mask = self.trail_grid == bot.id
+        self.trail_grid[trail_grid_mask] = CellState.EMPTY
+        self.map_rgb[trail_grid_mask] = self._unravel_color(const.EMPTY_COLOR)
+        
+        territory_grid_mask = self.territory_grid == bot.id
+        self.territory_grid[territory_grid_mask] = CellState.EMPTY
+        self.map_rgb[territory_grid_mask] = self._unravel_color(const.EMPTY_COLOR)
+
+        for other_bot in self.bots:
+            if other_bot.id == bot.id:
+                continue
+            enemy_territory_under_trail = trail_grid_mask & (self.territory_grid == other_bot.id)
+            self.map_rgb[enemy_territory_under_trail] = self._unravel_color(other_bot.territory_color)
+
+            enemy_trail_on_territory = territory_grid_mask & (self.trail_grid == other_bot.id)
+            self.map_rgb[enemy_trail_on_territory] = self._unravel_color(other_bot.trail_color)
