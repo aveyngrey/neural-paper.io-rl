@@ -13,7 +13,7 @@ class Bot:
         self.color = color
         self.color = pygame.Color(color)
         self.territory_color = self.color.lerp(pygame.Color(0, 0, 0), 0.3)
-        self.trail_color = self.color.lerp(pygame.Color(255, 255, 255), 0.3)
+        self.trail_color = self.color.lerp(pygame.Color(255, 255, 255), 0.4)
         self.start_pos = pos
         self.pos = pos
         self.angle = angle
