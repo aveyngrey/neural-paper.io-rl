@@ -8,6 +8,8 @@ import numpy.typing as npt
 import pygame, math, random
 
 class GameEngine:
+    step_count = 0
+
     def __init__(self) -> None:
         # initialize bots
         self.bots = []
@@ -64,6 +66,7 @@ class GameEngine:
                         self.map_rgb[row, col, :] = self._unravel_color(bot.territory_color)
     
     def step(self):
+        GameEngine.step_count += 1
         for bot in self.bots:
             # skip dead bots
             if not bot.alive:
@@ -73,19 +76,29 @@ class GameEngine:
             bot.last_pos = bot.pos
             new_pos = bot.pos + (bot.direction * const.MOVE_SPEED)
             max_distance = (const.DISPLAY_SIZE - const.BOT_SIZE) / 2
-            bot.pos = new_pos
             if new_pos.distance_to(const.CENTER) > max_distance:
-                center_to_player = bot.pos - const.CENTER
+                center_to_player = new_pos - const.CENTER
                 center_to_player.scale_to_length(max_distance)
-                bot.pos = center_to_player + const.CENTER
+                bot.set_pos(center_to_player + const.CENTER)
+            else:
+                bot.set_pos(new_pos)
 
-            # auto turn
+            # check collision with own trail
+            bot_x_idx = int(bot.pos.x)
+            bot_y_idx = int(bot.pos.y)
+            bot_pos_idx = Vector2(bot_x_idx, bot_y_idx)
+            if (self.trail_grid[bot_y_idx, bot_x_idx] == bot.id
+                and (bot_x_idx, bot_y_idx) not in bot.recent_points):
+                self._kill_bot(bot)
+                continue
+
+            # auto turn for testing
             future_pos = bot.pos + bot.direction * const.MOVE_SPEED * 2
             if future_pos.distance_to(const.CENTER) > max_distance:
                 bot.turn(const.TURN_SPEED)
 
             # check collisions with other bot trails
-            bot_bounds = bot.bound_box()
+            bot_bounds = bot.bound_box
             sub_trail_grid = self.trail_grid[bot_bounds[0]:bot_bounds[1], bot_bounds[2]:bot_bounds[3]]
             enemy_trails_mask = (
                 (sub_trail_grid != CellState.EMPTY)
@@ -96,22 +109,11 @@ class GameEngine:
                 enemy_ids = np.unique(sub_trail_grid[enemy_trails_mask])
                 for enemy_id in enemy_ids:
                     self._kill_bot(self.bots[enemy_id - 1])
-
-            # check collision with own trail
-            bot_x_idx = int(bot.pos.x)
-            bot_y_idx = int(bot.pos.y)
-            bot_pos_idx = Vector2(bot_x_idx, bot_y_idx)
-            bot_last_pos_idx = Vector2(int(bot.last_pos.x), int(bot.last_pos.y))
-            distance_from_last_pos = bot_pos_idx.distance_to(bot_last_pos_idx)
-            if (self.trail_grid[bot_y_idx, bot_x_idx] == bot.id
-                and distance_from_last_pos > 3):
-                self._kill_bot(bot)
-                continue
             
             # update trail
             in_own_territory = self._in_own_territory(bot)
             if not in_own_territory:
-                trail_bounds = self._square_bound(bot_pos_idx, 2)
+                trail_bounds = self._square_bound(bot_pos_idx, 1)
                 self.trail_grid[trail_bounds[0]:trail_bounds[1], trail_bounds[2]:trail_bounds[3]] = bot.id
                 self.map_rgb[trail_bounds[0]:trail_bounds[1], trail_bounds[2]:trail_bounds[3], :] = self._unravel_color(bot.trail_color)
 
@@ -122,7 +124,7 @@ class GameEngine:
     def _in_own_territory(self, bot: Bot) -> bool:
         x = int(bot.pos.x)
         y = int(bot.pos.y)
-        bounds = bot.bound_box()
+        bounds = bot.bound_box
         sub_grid = np.ravel(self.territory_grid[bounds[0]:bounds[1], bounds[2]:bounds[3]])
         return np.sum(sub_grid == bot.id) > sub_grid.size / 2
 
