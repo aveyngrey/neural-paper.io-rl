@@ -93,9 +93,10 @@ class GameEngine:
                 continue
 
             # auto turn for testing
-            future_pos = bot.pos + bot.direction * const.MOVE_SPEED * 2
-            if future_pos.distance_to(const.CENTER) > max_distance:
-                bot.turn(const.TURN_SPEED)
+            if bot.id != 1:
+                future_pos = bot.pos + bot.direction * const.MOVE_SPEED * 2
+                if future_pos.distance_to(const.CENTER) > max_distance:
+                    bot.turn(const.TURN_SPEED)
 
             # check collisions with other bot trails
             bot_bounds = bot.bound_box
