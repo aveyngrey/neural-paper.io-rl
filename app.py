@@ -36,6 +36,14 @@ class App:
             for event in pygame.event.get():
                 if event.type == pygame.QUIT:
                     App.running = False
+
+            # user control of bot 1 for testing
+            keys = pygame.key.get_pressed()
+            if keys[pygame.K_RIGHT]:
+                self.engine.bots[0].turn(-1 * const.TURN_SPEED)
+            elif keys[pygame.K_LEFT]:
+                self.engine.bots[0].turn(const.TURN_SPEED)
+
             self._draw()
             self.engine.step()
             pygame.display.update()
