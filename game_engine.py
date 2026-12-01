@@ -153,9 +153,33 @@ class GameEngine:
             self.map_rgb[enemy_trail_on_territory] = self._unravel_color(other_bot.trail_color)
 
     def _update_bot_trail(self, bot: Bot) -> None:
+        # draw trail
         in_own_territory = self._in_own_territory(bot)
+        if in_own_territory:
+            return
         bot_pos_idx = Vector2(int(bot.pos.x), int(bot.pos.y))
-        if not in_own_territory:
-            trail_bounds = self._square_bound(bot_pos_idx, 1)
-            self.trail_grid[trail_bounds[0]:trail_bounds[1], trail_bounds[2]:trail_bounds[3]] = bot.id
-            self.map_rgb[trail_bounds[0]:trail_bounds[1], trail_bounds[2]:trail_bounds[3], :] = self._unravel_color(bot.trail_color)
+        trail_bounds = self._square_bound(bot_pos_idx, 1)
+        self.trail_grid[trail_bounds[0]:trail_bounds[1], trail_bounds[2]:trail_bounds[3]] = bot.id
+        self.map_rgb[trail_bounds[0]:trail_bounds[1], trail_bounds[2]:trail_bounds[3], :] = self._unravel_color(bot.trail_color)
+        
+        # fill trail gaps
+        last_bot_pos_idx = Vector2(int(bot.last_pos.x), int(bot.last_pos.y))
+        dx, dy = bot_pos_idx - last_bot_pos_idx
+        current_x = int(bot_pos_idx.x)
+        current_y = int(bot_pos_idx.y)
+        last_x = int(last_bot_pos_idx.x)
+        last_y = int(last_bot_pos_idx.y)
+        if current_x != last_x:
+            m = (current_y - last_y) / (current_x - last_x)
+            b = -1 * m * current_x + current_y
+            min, max = sorted((current_x, last_x))
+            for x in range(min, max + 1):
+                y = m * x + b
+                y = round(y)
+                self.trail_grid[y - 1:y + 1, x - 1:x + 1] = bot.id
+                self.map_rgb[y - 1:y + 1, x - 1:x + 1, :] = self._unravel_color(bot.trail_color)
+        else:
+            min, max = sorted((current_y, last_y))
+            for y in range(min, max + 1):
+                self.trail_grid[y - 1:y + 1, last_x - 1: last_x + 1] = bot.id
+                self.map_rgb[y - 1:y + 1, last_x - 1:last_x + 1, :] = self._unravel_color(bot.trail_color)

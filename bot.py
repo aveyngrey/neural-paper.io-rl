@@ -19,7 +19,7 @@ class Bot:
         self.angle = angle
         self.direction = Vector2(math.cos(self.angle), -1 * math.sin(self.angle))
         self.alive = True
-        self.last_pos = None
+        self.last_pos = self.pos
         self.recent_points = [self._vector_to_int_tuple(self.pos)]
         self.bound_box = self._bound_box()
         self.id = Bot.id_count
@@ -38,7 +38,7 @@ class Bot:
                     self.recent_points.append((i, j))
         y_min, y_max, x_min, x_max = self._bound_box()
         self.recent_points = [(x, y) for (x, y) in self.recent_points
-                              if x_min <= x < x_max and y_min <= y < y_max]  
+                              if x_min <= x <= x_max and y_min <= y < y_max]  
         self.pos = pos        
     
     def turn(self, d_angle) -> None:
