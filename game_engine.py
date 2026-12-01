@@ -111,11 +111,7 @@ class GameEngine:
                     self._kill_bot(self.bots[enemy_id - 1])
             
             # update trail
-            in_own_territory = self._in_own_territory(bot)
-            if not in_own_territory:
-                trail_bounds = self._square_bound(bot_pos_idx, 1)
-                self.trail_grid[trail_bounds[0]:trail_bounds[1], trail_bounds[2]:trail_bounds[3]] = bot.id
-                self.map_rgb[trail_bounds[0]:trail_bounds[1], trail_bounds[2]:trail_bounds[3], :] = self._unravel_color(bot.trail_color)
+            self._update_bot_trail(bot)
 
     def _unravel_color(self, color: ColorLike) -> npt.NDArray:
         color = pygame.Color(color)
@@ -155,3 +151,11 @@ class GameEngine:
 
             enemy_trail_on_territory = territory_grid_mask & (self.trail_grid == other_bot.id)
             self.map_rgb[enemy_trail_on_territory] = self._unravel_color(other_bot.trail_color)
+
+    def _update_bot_trail(self, bot: Bot) -> None:
+        in_own_territory = self._in_own_territory(bot)
+        bot_pos_idx = Vector2(int(bot.pos.x), int(bot.pos.y))
+        if not in_own_territory:
+            trail_bounds = self._square_bound(bot_pos_idx, 1)
+            self.trail_grid[trail_bounds[0]:trail_bounds[1], trail_bounds[2]:trail_bounds[3]] = bot.id
+            self.map_rgb[trail_bounds[0]:trail_bounds[1], trail_bounds[2]:trail_bounds[3], :] = self._unravel_color(bot.trail_color)
