@@ -82,7 +82,11 @@ class GameEngine:
                 bot.set_pos(center_to_player + const.CENTER)
             else:
                 bot.set_pos(new_pos)
-
+            in_own_territory = self._in_own_territory(bot)
+            if not bot.in_own_territory and in_own_territory:
+                self._fill_territory(bot)
+            bot.in_own_territory = in_own_territory
+            
             # check collision with own trail
             bot_x_idx = int(bot.pos.x)
             bot_y_idx = int(bot.pos.y)
@@ -155,8 +159,7 @@ class GameEngine:
 
     def _update_bot_trail(self, bot: Bot) -> None:
         # draw trail
-        in_own_territory = self._in_own_territory(bot)
-        if in_own_territory:
+        if bot.in_own_territory:
             return
         bot_pos_idx = Vector2(int(bot.pos.x), int(bot.pos.y))
         trail_bounds = self._square_bound(bot_pos_idx, 1)
@@ -184,3 +187,6 @@ class GameEngine:
             for y in range(min, max + 1):
                 self.trail_grid[y - 1:y + 1, last_x - 1: last_x + 1] = bot.id
                 self.map_rgb[y - 1:y + 1, last_x - 1:last_x + 1, :] = self._unravel_color(bot.trail_color)
+
+    def _fill_territory(self, bot: Bot):
+        print("fill territory")

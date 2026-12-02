@@ -22,6 +22,7 @@ class Bot:
         self.last_pos = self.pos
         self.recent_points = [self._vector_to_int_tuple(self.pos)]
         self.bound_box = self._bound_box()
+        self.in_own_territory = True
         self.id = Bot.id_count
         Bot.id_count += 1
 
