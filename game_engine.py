@@ -191,3 +191,19 @@ class GameEngine:
 
     def _fill_territory(self, bot: Bot):
         print("fill territory")
+        bounds = [int(x) for x in bot.territory_fill_bounds]
+        top, bottom, left, right = bounds[0], bounds[1] + 1, bounds[2], bounds[3] + 1
+        sub_trail_grid_T = self.trail_grid[top:bottom, left:right].T
+        trail_mask = sub_trail_grid_T == bot.id
+        sub_territory_grid_T = self.territory_grid[top:bottom, left:right].T
+        territory_mask = sub_territory_grid_T == bot.id
+
+        for row in range(len(sub_trail_grid_T)):
+            left_trail = np.argmax(trail_mask[row])
+            right_trail = len(trail_mask[row]) - 1 - np.argmax(trail_mask[row][::-1])
+            if left_trail != right_trail:
+                sub_territory_grid_T[row, left_trail:right_trail + 1] = bot.id
+
+        self.territory_grid[top:bottom, left:right] = sub_territory_grid_T.T
+        claim_mask = self.territory_grid[top:bottom, left:right] == bot.id
+        self.map_rgb[top:bottom, left:right, :][claim_mask] = self._unravel_color(bot.territory_color)       
