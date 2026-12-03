@@ -91,8 +91,9 @@ class GameEngine:
             bot_x_idx = int(bot.pos.x)
             bot_y_idx = int(bot.pos.y)
             bot_pos_idx = Vector2(bot_x_idx, bot_y_idx)
-            if (self.trail_grid[bot_y_idx, bot_x_idx] == bot.id
-                and (bot_x_idx, bot_y_idx) not in bot.recent_points):
+            if any(self.trail_grid[y, x] == bot.id and (x, y) not in bot.recent_points
+                   for y in range(bot_y_idx - 1, bot_y_idx + 2)
+                   for x in range(bot_x_idx - 1, bot_x_idx + 2)):
                 self._kill_bot(bot)
                 continue
 
