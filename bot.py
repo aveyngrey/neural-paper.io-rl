@@ -23,11 +23,18 @@ class Bot:
         self.recent_points = [self._vector_to_int_tuple(self.pos)]
         self.bound_box = self._bound_box()
         self.in_own_territory = True
+        self.territory_fill_bounds = [
+                    self.pos.y - const.DISPLAY_SIZE // 25,
+                    self.pos.y + const.DISPLAY_SIZE // 25,
+                    self.pos.x - const.DISPLAY_SIZE // 25,
+                    self.pos.x + const.DISPLAY_SIZE // 25
+                ] # bottom, top, left, right
         self.id = Bot.id_count
         Bot.id_count += 1
 
     def set_pos(self, pos: Vector2) -> None:
         self.bound_box = self._bound_box()
+        
         pos_tuple = self._vector_to_int_tuple(self.pos)
         y_min = max(pos_tuple[1] - 1, 0)
         y_max = min(pos_tuple[1] + 1, const.DISPLAY_SIZE)
@@ -40,7 +47,16 @@ class Bot:
         y_min, y_max, x_min, x_max = self._bound_box()
         self.recent_points = [(x, y) for (x, y) in self.recent_points
                               if x_min <= x <= x_max and y_min <= y < y_max]  
-        self.pos = pos        
+        self.pos = pos
+
+        if pos.y < self.territory_fill_bounds[0]:
+            self.territory_fill_bounds[0] = pos.y
+        elif pos.y > self.territory_fill_bounds[1]:
+            self.territory_fill_bounds[1] = pos.y
+        if pos.x < self.territory_fill_bounds[2]:
+            self.territory_fill_bounds[2] = pos.x
+        elif pos.x > self.territory_fill_bounds[3]:
+            self.territory_fill_bounds[3] = pos.x
     
     def turn(self, d_angle) -> None:
         self.angle += d_angle

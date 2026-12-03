@@ -8,7 +8,7 @@ BOT_SIZE = DISPLAY_SIZE // 35
 TURN_SPEED = .06
 
 FPS = 60
-NUM_BOTS = 6  # max is 6
+NUM_BOTS = 2  # max is 6
 
 EMPTY_COLOR = Color(255, 255, 255) # white
 BOUNDARY_COLOR = Color(4, 0, 60) # dark navy
