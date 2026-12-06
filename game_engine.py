@@ -5,6 +5,7 @@ import numpy as np
 from cell_state import CellState
 from pygame.typing import ColorLike
 import numpy.typing as npt
+from collections import deque
 import pygame, math, random
 
 class GameEngine:
@@ -128,7 +129,7 @@ class GameEngine:
         y = int(bot.pos.y)
         bounds = bot.bound_box
         sub_grid = np.ravel(self.territory_grid[bounds[0]:bounds[1], bounds[2]:bounds[3]])
-        return np.sum(sub_grid == bot.id) > sub_grid.size / 2
+        return np.sum(sub_grid == bot.id) > sub_grid.size / 1.5
 
     def _square_bound(self, center: Vector2, size: int) -> tuple[int, int, int, int]:
         x = int(center.x)
@@ -163,7 +164,7 @@ class GameEngine:
         if bot.in_own_territory:
             return
         bot_pos_idx = Vector2(int(bot.pos.x), int(bot.pos.y))
-        
+
         # fill trail gaps
         last_bot_pos_idx = Vector2(int(bot.last_pos.x), int(bot.last_pos.y))
         dx, dy = bot_pos_idx - last_bot_pos_idx
@@ -180,37 +181,62 @@ class GameEngine:
 
             for idx, x in enumerate(x_list):
                 y = y_list[idx]
-                bottom = y - 1
-                top = y + 1
+                top = y - 1
+                bottom = y + 1
                 left = x - 1
                 right = x + 1
-                self.trail_grid[bottom:top + 1, left:right + 1] = bot.id
-                self.map_rgb[bottom:top + 1, left:right + 1, :] = self._unravel_color(bot.trail_color)
+                self.trail_grid[top:bottom + 1, left:right + 1] = bot.id
+                self.map_rgb[top:bottom + 1, left:right + 1, :] = self._unravel_color(bot.trail_color)
         else:
             min_y, max_y = sorted((current_y, last_y))
             for y in range(min_y, max_y + 1):
-                bottom = y - 1
-                top = y + 1
+                top = y - 1
+                bottom = y + 1
                 left = current_x - 1
                 right = current_x + 1
-                self.trail_grid[bottom:top + 1, left:right + 1] = bot.id
-                self.map_rgb[bottom:top + 1, left:right + 1, :] = self._unravel_color(bot.trail_color)
+                self.trail_grid[top:bottom + 1, left:right + 1] = bot.id
+                self.map_rgb[top:bottom + 1, left:right + 1, :] = self._unravel_color(bot.trail_color)
 
     def _fill_territory(self, bot: Bot):
-        print("fill territory")
         bounds = [int(x) for x in bot.territory_fill_bounds]
-        top, bottom, left, right = bounds[0], bounds[1] + 1, bounds[2], bounds[3] + 1
-        sub_trail_grid_T = self.trail_grid[top:bottom, left:right].T
-        trail_mask = sub_trail_grid_T == bot.id
-        sub_territory_grid_T = self.territory_grid[top:bottom, left:right].T
-        territory_mask = sub_territory_grid_T == bot.id
+        top = max(0, bounds[0] - 1)
+        bottom = min(const.DISPLAY_SIZE - 1, bounds[1] + 1)
+        left = max(0, bounds[2] - 1)
+        right = min(const.DISPLAY_SIZE - 1, bounds[3] + 1)
 
-        for row in range(len(sub_trail_grid_T)):
-            left_trail = np.argmax(trail_mask[row])
-            right_trail = len(trail_mask[row]) - 1 - np.argmax(trail_mask[row][::-1])
-            if left_trail != right_trail:
-                sub_territory_grid_T[row, left_trail:right_trail + 1] = bot.id
+        sub_trail_grid = self.trail_grid[top:bottom + 1, left:right + 1]
+        sub_territory_grid = self.territory_grid[top:bottom + 1, left:right + 1]
+        num_rows, num_cols = sub_territory_grid.shape
 
-        self.territory_grid[top:bottom, left:right] = sub_territory_grid_T.T
-        claim_mask = self.territory_grid[top:bottom, left:right] == bot.id
-        self.map_rgb[top:bottom, left:right, :][claim_mask] = self._unravel_color(bot.territory_color)       
+        barrier = (sub_trail_grid == bot.id) | (sub_territory_grid == bot.id) | (sub_territory_grid == CellState.BOUNDARY)
+        fill_territory_mask = np.full((num_rows, num_cols), True)
+        queue: deque[tuple[int, int]] = deque()
+
+        # add perimeter to queue
+        for r in range(num_rows):
+            for c in (0, num_cols - 1):
+                if not barrier[r, c] and fill_territory_mask[r, c]:
+                    fill_territory_mask[r, c] = False
+                    queue.append((c, r))
+        for c in range(num_cols):
+            for r in (0, num_rows - 1):
+                if not barrier[r, c] and fill_territory_mask[r, c]:
+                    fill_territory_mask[r, c] = False
+                    queue.append((c, r))
+
+        while queue:
+            x, y = queue.popleft()
+            for nx, ny in ((x - 1, y), (x + 1, y), (x, y - 1), (x, y + 1)):
+                if 0 <= nx < num_cols and 0 <= ny < num_rows:
+                    if not barrier[ny, nx] and fill_territory_mask[ny, nx]:
+                        fill_territory_mask[ny, nx] = False
+                        queue.append((nx, ny))
+
+        claim_mask = fill_territory_mask & (sub_territory_grid != CellState.BOUNDARY)
+        sub_territory_grid[claim_mask] = bot.id
+        self.territory_grid[top:bottom + 1, left:right + 1] = sub_territory_grid
+        self.map_rgb[top:bottom + 1, left:right + 1][claim_mask] = self._unravel_color(bot.territory_color)
+
+        # clear old trail
+        trail_mask = self.trail_grid == bot.id
+        self.trail_grid[trail_mask] = CellState.EMPTY
