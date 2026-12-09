@@ -232,7 +232,9 @@ class GameEngine:
                         fill_territory_mask[ny, nx] = False
                         queue.append((nx, ny))
 
-        claim_mask = fill_territory_mask & (sub_territory_grid != CellState.BOUNDARY)
+        claim_mask = (fill_territory_mask) \
+                     & (sub_territory_grid != CellState.BOUNDARY) \
+                     & ((sub_trail_grid == CellState.EMPTY) | (sub_trail_grid == bot.id))
         sub_territory_grid[claim_mask] = bot.id
         self.territory_grid[top:bottom + 1, left:right + 1] = sub_territory_grid
         self.map_rgb[top:bottom + 1, left:right + 1][claim_mask] = self._unravel_color(bot.territory_color)
