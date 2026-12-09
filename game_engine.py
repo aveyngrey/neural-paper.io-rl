@@ -104,6 +104,9 @@ class GameEngine:
                 if future_pos.distance_to(const.CENTER) > max_distance:
                     bot.turn(const.TURN_SPEED)
 
+            # update raycasts
+            bot.update_raycasts()
+
             # check collisions with other bot trails
             bot_bounds = bot.bound_box
             sub_trail_grid = self.trail_grid[bot_bounds[0]:bot_bounds[1], bot_bounds[2]:bot_bounds[3]]

@@ -29,6 +29,14 @@ class Bot:
                     self.pos.x - const.DISPLAY_SIZE // 25,
                     self.pos.x + const.DISPLAY_SIZE // 25
                 ] # bottom, top, left, right
+        
+        # each number is a normalized distance
+        # each row represents a different raycast
+        # each column represents a "channel": 
+        # boundary, own territory, own trail, enemy territory, enemy trail
+        self.raycasts = np.zeros((const.NUM_RAYS, const.NUM_RAY_CHANNELS))
+        self.update_raycasts()
+
         self.id = Bot.id_count
         Bot.id_count += 1
 
@@ -61,6 +69,9 @@ class Bot:
     def turn(self, d_angle) -> None:
         self.angle += d_angle
         self.direction = Vector2(math.cos(self.angle), -1 * math.sin(self.angle))
+
+    def update_raycasts(self) -> None:
+        pass
 
     def _bound_box(self, offset: int = 0) -> tuple[int, int, int, int]:
         x = int(self.pos.x)

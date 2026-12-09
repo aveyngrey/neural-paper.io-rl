@@ -7,11 +7,15 @@ BOT_SIZE = DISPLAY_SIZE // 35
 
 # do not change
 MOVE_SPEED = 2.5
+NUM_RAYS = 13 # abbreviating raycast as ray
+MAX_RAY_RANGE = 100
+NUM_RAY_CHANNELS = 5
 
 # can change
 FPS = 60
 NUM_BOTS = 2  # max is 6
 TURN_SPEED = .06
+SHOW_RAYCASTS = True
 
 EMPTY_COLOR = Color(255, 255, 255) # white
 BOUNDARY_COLOR = Color(4, 0, 60) # dark navy
