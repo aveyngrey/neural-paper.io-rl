@@ -26,9 +26,23 @@ class App:
             rect.center = bot.pos
             pygame.draw.rect(self.screen, bot.color, rect)
 
+    def _draw_rays(self) -> None:
+        for bot in self.engine.bots:
+            if not bot.alive:
+                continue
+
+            end_x = const.MAX_RAY_RANGE * np.cos(bot.ray_angles) + bot.pos.x
+            end_y = -1 * const.MAX_RAY_RANGE * np.sin(bot.ray_angles) + bot.pos.y
+            for i in range(len(bot.ray_angles)):
+                pygame.draw.line(self.screen, 
+                                 const.RAY_COLOR, 
+                                 bot.pos,
+                                 (end_x[i], end_y[i]))
+
     def _draw(self) -> None:
         self._draw_map()
         self._draw_bots()
+        self._draw_rays()
 
     def main(self) -> None:
         App.running = True

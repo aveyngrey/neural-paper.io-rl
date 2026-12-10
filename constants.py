@@ -7,7 +7,7 @@ BOT_SIZE = DISPLAY_SIZE // 35
 
 # do not change
 MOVE_SPEED = 2.5
-NUM_RAYS = 13 # abbreviating raycast as ray
+NUM_RAYS = 24 # abbreviating raycast as ray
 MAX_RAY_RANGE = 100
 NUM_RAY_CHANNELS = 5
 
@@ -26,3 +26,4 @@ B4_COLOR = Color(247, 172, 34) # orange
 B5_COLOR = Color(217, 58, 240) # purple
 B6_COLOR = Color(45, 209, 184) # turquoise
 BOT_COLORS = (B1_COLOR, B2_COLOR, B3_COLOR, B4_COLOR, B5_COLOR, B6_COLOR)
+RAY_COLOR = Color(133, 133, 133, 50)
