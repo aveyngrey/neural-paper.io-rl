@@ -14,7 +14,7 @@ NUM_RAY_CHANNELS = 5
 # can change
 FPS = 60
 NUM_BOTS = 2  # max is 6
-TURN_SPEED = .06
+TURN_SPEED = 0.09
 SHOW_RAYCASTS = True
 
 EMPTY_COLOR = Color(255, 255, 255) # white
@@ -26,4 +26,4 @@ B4_COLOR = Color(247, 172, 34) # orange
 B5_COLOR = Color(217, 58, 240) # purple
 B6_COLOR = Color(45, 209, 184) # turquoise
 BOT_COLORS = (B1_COLOR, B2_COLOR, B3_COLOR, B4_COLOR, B5_COLOR, B6_COLOR)
-RAY_COLOR = Color(133, 133, 133, 50)
+RAY_COLOR = Color(184, 184, 184)
